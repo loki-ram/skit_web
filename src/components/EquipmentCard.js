@@ -28,7 +28,7 @@ const EquipmentCard = ({ equipment, onSelect }) => {
         <h3>{equipment.name}</h3>
         <p className="category">{equipment.category}</p>
 
-        <p className="description">{equipment.description.substring(0, 100)}...</p>
+        <p className="description">{(equipment.description || '').substring(0, 100)}...</p>
 
         <div className="info-row">
           <FiMapPin size={16} />

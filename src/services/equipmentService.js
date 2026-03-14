@@ -65,6 +65,20 @@ class EquipmentService {
         );
       }
 
+      /* Calculate dynamic prices for all results */
+      results = await Promise.all(
+        results.map(async (equipment) => {
+          try {
+            const dynamicPrice = await this.calculateDynamicPrice(equipment);
+            equipment.dynamic_price = dynamicPrice;
+          } catch (e) {
+            console.warn("Could not calculate dynamic price for", equipment.id);
+            equipment.dynamic_price = equipment.price_per_day || 0;
+          }
+          return equipment;
+        })
+      );
+
       return results;
 
     } catch (error) {
@@ -136,7 +150,7 @@ class EquipmentService {
       const bookingsQuery = query(
         collection(db, "bookings"),
         where("equipment_id", "==", equipment.id),
-        where("created_at", ">=", thirtyDaysAgo)
+        where("booking_date", ">=", thirtyDaysAgo)
       );
 
       const bookingsSnapshot = await getDocs(bookingsQuery);
